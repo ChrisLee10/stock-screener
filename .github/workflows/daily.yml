@@ -1,0 +1,27 @@
+name: daily-screener
+
+on:
+  schedule:
+    - cron: "0 7 * * 1-5"   # 台灣時間每週一到五 15:00
+  workflow_dispatch:         # 允許手動按鈕執行
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pandas yfinance requests
+      - run: python screener.py report
+      - name: Commit report
+        run: |
+          git config user.name "screener-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add docs/index.html
+          git commit -m "update report" || echo "no changes"
+          git push  
